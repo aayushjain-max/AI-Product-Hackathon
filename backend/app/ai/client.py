@@ -46,9 +46,9 @@ def resolve_model(selected_model: Optional[str] = None) -> Tuple[str, str, str, 
             # Extract specific model if provided
             if re.search(r"gemini-[0-9\.]+(-[a-z0-9]+)?", sel_lower):
                 m = re.search(r"(gemini-[0-9\.]+(-[a-z0-9]+)?)", sel_lower)
-                model_name = m.group(1) if m else "gemini-3.6-flash"
+                model_name = m.group(1) if m else "gemini-2.5-flash"
             else:
-                model_name = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-3.6-flash"
+                model_name = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-2.5-flash"
             api_key = os.getenv("GEMINI_API_KEY", "")
             base_url = os.getenv("GEMINI_BASE_URL") or "https://generativelanguage.googleapis.com"
 
@@ -99,21 +99,43 @@ def resolve_model(selected_model: Optional[str] = None) -> Tuple[str, str, str, 
             gemini_key = os.getenv("GEMINI_API_KEY", "")
             openai_key = os.getenv("OPENAI_API_KEY", "") or os.getenv("LLM_API_KEY", "")
 
-            if ai_provider == "gemini" or (ai_provider == "auto" and gemini_key):
-                provider = "gemini"
-                model_name = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-3.6-flash"
-                api_key = gemini_key
-                base_url = os.getenv("GEMINI_BASE_URL") or "https://generativelanguage.googleapis.com"
+            if ai_provider == "gemini":
+                if gemini_key:
+                    provider = "gemini"
+                    model_name = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-2.5-flash"
+                    api_key = gemini_key
+                    base_url = os.getenv("GEMINI_BASE_URL") or "https://generativelanguage.googleapis.com"
+                else:
+                    provider = "heuristic"
+                    model_name = "crm-deterministic-engine"
             elif ai_provider in ["local", "ollama"]:
                 provider = "local"
                 model_name = os.getenv("LOCAL_LLM_MODEL") or os.getenv("OLLAMA_MODEL") or "llama3"
                 api_key = os.getenv("LOCAL_LLM_API_KEY") or "ollama"
                 base_url = (os.getenv("LOCAL_LLM_URL") or os.getenv("OLLAMA_BASE_URL") or "http://localhost:11434/v1").rstrip("/")
-            elif ai_provider == "openai" or (ai_provider == "auto" and openai_key):
-                provider = "openai"
-                model_name = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL") or "gpt-4o-mini"
-                api_key = openai_key
-                base_url = (os.getenv("OPENAI_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+            elif ai_provider == "openai":
+                if openai_key:
+                    provider = "openai"
+                    model_name = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL") or "gpt-4o-mini"
+                    api_key = openai_key
+                    base_url = (os.getenv("OPENAI_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+                else:
+                    provider = "heuristic"
+                    model_name = "crm-deterministic-engine"
+            elif ai_provider == "auto":
+                if gemini_key:
+                    provider = "gemini"
+                    model_name = os.getenv("GEMINI_MODEL") or os.getenv("LLM_MODEL") or "gemini-2.5-flash"
+                    api_key = gemini_key
+                    base_url = os.getenv("GEMINI_BASE_URL") or "https://generativelanguage.googleapis.com"
+                elif openai_key:
+                    provider = "openai"
+                    model_name = os.getenv("OPENAI_MODEL") or os.getenv("LLM_MODEL") or "gpt-4o-mini"
+                    api_key = openai_key
+                    base_url = (os.getenv("OPENAI_BASE_URL") or os.getenv("LLM_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+                else:
+                    provider = "heuristic"
+                    model_name = "crm-deterministic-engine"
             else:
                 provider = "heuristic"
                 model_name = "crm-deterministic-engine"
@@ -410,7 +432,7 @@ class AIClient:
                 return (parsed, "llm", model_name, None, conf)
             else:
                 logger.warning("Gemini execution failed: %s", error)
-                if not allow_fallback:
+                if not allow_fallback and selected_model and selected_model.lower() not in ["heuristic", "auto", "default"]:
                     raise RuntimeError(f"Gemini API request failed: {error}")
                 return ({}, "heuristic", model_name, error, None)
 
@@ -423,14 +445,14 @@ class AIClient:
                 return (parsed, "llm", model_name, None, conf)
             else:
                 logger.warning("Local LLM execution failed: %s", error)
-                if not allow_fallback:
+                if not allow_fallback and selected_model and selected_model.lower() not in ["heuristic", "auto", "default"]:
                     raise RuntimeError(f"Local LLM request failed: {error}")
                 return ({}, "heuristic", model_name, error, None)
 
         # 3. OpenAI execution
         elif provider == "openai":
             if not api_key:
-                err = "OpenAI API key is not configured. Please configure OPENAI_API_KEY or LLM_API_KEY."
+                err = "OpenAI API key is not configured. Please configure OPENAI_API_KEY."
                 logger.error("[ROUTING_ERROR] %s", err)
                 if not allow_fallback:
                     raise RuntimeError(err)
@@ -443,7 +465,7 @@ class AIClient:
                 return (parsed, "llm", model_name, None, conf)
             else:
                 logger.warning("OpenAI execution failed: %s", error)
-                if not allow_fallback:
+                if not allow_fallback and selected_model and selected_model.lower() not in ["heuristic", "auto", "default"]:
                     raise RuntimeError(f"OpenAI API request failed: {error}")
                 return ({}, "heuristic", model_name, error, None)
 

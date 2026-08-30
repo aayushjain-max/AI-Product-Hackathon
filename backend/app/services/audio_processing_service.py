@@ -74,7 +74,7 @@ class AudioProcessingService:
         prospect_file_id: Optional[int] = None,
         existing_call_id: Optional[int] = None,
         selected_model: Optional[str] = None,
-        allow_fallback: bool = False
+        allow_fallback: bool = True
     ) -> AudioProcessingResult:
         """
         Executes the end-to-end audio pipeline:
@@ -268,7 +268,9 @@ class AudioProcessingService:
             mem, _ = await update_prospect_rolling_memory(
                 prospect=prospect,
                 new_interaction=f"Call ({clean_filename}): {actual_transcript[:1000]}",
-                source_type="call"
+                source_type="call",
+                selected_model=selected_model,
+                allow_fallback=allow_fallback
             )
             prospect.ai_memory = json.dumps(mem.model_dump())
             prospect.ai_summary = mem.summary or ai_res.summary

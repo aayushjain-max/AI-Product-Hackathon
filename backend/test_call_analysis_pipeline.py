@@ -74,6 +74,7 @@ class TestCallAnalysisPipeline(unittest.TestCase):
     def test_01_valid_audio_calls_real_transcription_service(self):
         service = TranscriptionService()
         service.api_key = "test_transcription_key"
+        service.provider = "openai"
         service.mode = "real"
 
         mock_response = MagicMock()

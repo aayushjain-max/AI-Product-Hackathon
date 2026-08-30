@@ -318,12 +318,13 @@ async def upload_prospect_file(
     )
 
     selected_model = model or x_ai_model
-    # Queue background transcription & intelligence processing
+    # Queue background transcription & intelligence processing (fallback enabled for zero data-loss)
+    effective_allow_fallback = True if allow_fallback is None or allow_fallback is True else bool(allow_fallback)
     background_tasks.add_task(
         process_prospect_file_pipeline,
         db_file.id,
         selected_model=selected_model,
-        allow_fallback=bool(allow_fallback)
+        allow_fallback=effective_allow_fallback
     )
 
     return db_file
@@ -358,7 +359,7 @@ async def retry_prospect_file(
     file_id: int,
     background_tasks: BackgroundTasks,
     model: Optional[str] = Form(None),
-    allow_fallback: Optional[bool] = Form(False),
+    allow_fallback: Optional[bool] = Form(True),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
     x_ai_model: Optional[str] = Header(None, alias="X-AI-Model")
@@ -383,12 +384,13 @@ async def retry_prospect_file(
     db.refresh(file_record)
 
     selected_model = model or x_ai_model
+    effective_allow_fallback = True if allow_fallback is None or allow_fallback is True else bool(allow_fallback)
     # Re-queue pipeline
     background_tasks.add_task(
         process_prospect_file_pipeline,
         file_record.id,
         selected_model=selected_model,
-        allow_fallback=bool(allow_fallback)
+        allow_fallback=effective_allow_fallback
     )
 
     return file_record

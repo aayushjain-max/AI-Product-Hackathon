@@ -107,7 +107,11 @@ def analyze_transcript_heuristics(
         "remove from your list", "remove us", "unsubscribe", "remove me",
         "reject the proposal", "reject your proposal", "rejected the proposal", "rejected your proposal",
         "rejecting your proposal", "rejected our proposal", "explicitly reject",
-        "rejected", "reject"
+        "rejected", "reject", "no longer want to be affiliates", "no longer want to be affiliated",
+        "not want to be affiliates", "not want to be affiliated", "not want to be connected",
+        "no longer want to be connected", "disconnect from your", "terminate our relationship",
+        "terminate relationship", "terminate contract", "terminate partnership",
+        "cancel our agreement", "cancel agreement", "cancel account", "delete my account"
     ]
     is_explicit_rejection = not is_false_positive_rejection and any(p in lower for p in explicit_rejection_patterns)
 
@@ -138,7 +142,8 @@ def analyze_transcript_heuristics(
         "handling this in-house", "handle in-house", "building this in-house",
         "no longer interested", "not interested in moving forward", "pass on this",
         "passing on this", "not interested at this time", "not interested",
-        "rather than procuring", "build and handle this internally", "handle internally", "built internally"
+        "rather than procuring", "build and handle this internally", "handle internally", "built internally",
+        "no longer wish to", "no longer want to", "do not wish to continue", "don't wish to continue"
     ]
     is_soft_rejection = not is_false_positive_rejection and (
         any(p in lower for p in soft_rejection_patterns) or

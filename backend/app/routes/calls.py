@@ -138,6 +138,7 @@ async def upload_and_process_call_audio(
 
     call_title = title or (f"Call: {prospect.company}" if prospect else f"Call Recording ({clean_filename})")
     selected_model = model or x_ai_model
+    effective_allow_fallback = True if allow_fallback is None or allow_fallback is True else bool(allow_fallback)
 
     # Unified Audio Processing Pipeline
     try:
@@ -151,7 +152,7 @@ async def upload_and_process_call_audio(
             title=call_title,
             file_name=clean_filename,
             selected_model=selected_model,
-            allow_fallback=bool(allow_fallback)
+            allow_fallback=effective_allow_fallback
         )
 
         return CallUploadResponse(
