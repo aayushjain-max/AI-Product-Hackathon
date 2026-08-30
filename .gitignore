@@ -1,0 +1,43 @@
+# Environments and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+
+# Node / Frontend
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+
+# Uploaded Files / Assets / Archives
+uploads/
+crm-app/backend/uploads/
+*.zip
+*.tar.gz
+*.log
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

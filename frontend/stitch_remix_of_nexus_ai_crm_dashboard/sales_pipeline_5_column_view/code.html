@@ -1,0 +1,517 @@
+<!DOCTYPE html><html class="h-full" lang="en"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Pipeline - Nexus CRM</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {},
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": [
+                            "Public Sans"
+                    ],
+                    "display": [
+                            "Public Sans"
+                    ],
+                    "body": [
+                            "Public Sans"
+                    ],
+                    "label": [
+                            "Public Sans"
+                    ]
+            }
+          },
+        }
+      }
+    </script>
+<style>
+        body { font-family: 'Public Sans', sans-serif; }
+        .kanban-col { min-height: 200px; position: relative; }
+        .kanban-card { transition: transform 0.15s ease, box-shadow 0.15s ease; cursor: grab; }
+        .kanban-card:hover { transform: translateY(-2px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06); }
+        .kanban-card:active { cursor: grabbing; transform: translateY(0); }
+        .dragging { opacity: 0.5; transform: scale(1.02) !important; box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1) !important; cursor: grabbing !important; }
+        .drag-over { background-color: rgba(0, 0, 0, 0.05); border: 2px dashed #9ca3af; }
+    </style>
+</head>
+<body class="bg-gray-50 h-full flex">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-0 h-full w-64 border-r border-gray-200 bg-white flex flex-col h-full p-4 z-20">
+<div class="mb-8 px-2">
+<h1 class="text-xl font-bold text-gray-900">Nexus CRM</h1>
+<p class="text-xs text-gray-500">Sales Enterprise</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors scale-95 active:scale-90 transition-transform duration-150" href="{{DATA:SCREEN:SCREEN_1}}">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">dashboard</span>
+<span class="text-sm font-medium">Dashboard</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors scale-95 active:scale-90 transition-transform duration-150" href="{{DATA:SCREEN:SCREEN_5}}">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">group</span>
+<span class="text-sm font-medium">Prospects</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-blue-50 text-blue-700 font-bold border-l-4 border-blue-600 scale-95 active:scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_tree</span>
+<span class="text-sm">Pipeline</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors scale-95 active:scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">analytics</span>
+<span class="text-sm font-medium">Analytics</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors scale-95 active:scale-90 transition-transform duration-150" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">settings</span>
+<span class="text-sm font-medium">Settings</span>
+</a>
+</nav>
+<div class="mt-auto pt-4 border-t border-gray-200 space-y-1">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">account_circle</span>
+<span class="text-sm font-medium">Profile</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-gray-600 hover:bg-gray-100 transition-colors" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 0;">logout</span>
+<span class="text-sm font-medium">Log Out</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<div class="flex-1 flex flex-col ml-64 overflow-hidden h-full">
+<!-- TopNavBar -->
+<header class="docked full-width top-0 border-b border-gray-200 bg-white flex justify-between items-center w-full h-16 px-6 z-10">
+<div class="flex items-center gap-4 flex-1">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-sm">search</span>
+<input class="w-full pl-9 pr-4 py-1.5 text-sm border border-gray-200 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" id="pipeline-search" placeholder="Search pipeline..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-3">
+<button class="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined">help</span>
+</button>
+<button class="p-2 text-gray-500 hover:bg-gray-100 rounded-full transition-colors cursor-pointer transition-all duration-200">
+<span class="material-symbols-outlined">apps</span>
+</button>
+<button class="flex items-center gap-2 px-3 py-1.5 bg-gray-100 hover:bg-gray-200 text-gray-700 text-sm font-medium rounded-md transition-colors">
+<span class="material-symbols-outlined text-sm">notifications</span>
+                    Notifications
+                </button>
+<button class="flex items-center gap-2 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-md transition-colors shadow-sm" id="create-new-btn">
+<span class="material-symbols-outlined text-sm">add</span>
+                    Create New
+                </button>
+<div class="h-8 w-8 ml-2 rounded-full bg-gray-200 overflow-hidden border border-gray-300">
+<img alt="User Profile" class="w-full h-full object-cover" data-alt="A small, professional headshot photo of a young executive looking directly at the camera, well-lit studio lighting, neutral grey background, high resolution, soft shadows, modern corporate aesthetic suitable for a CRM profile picture." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCmuo_RUD_U7ALIampoXgPKTHH1S5WA_e4O8MaLHJcsbszPryu2I3BUqihe34xC3gDPavujdMzm906sCT_5uLZs7aU2xsU8fCpPMV1mMUjguXBt7cclLL2o3g5g-8bsjP6eied14GaHzJXfvun5HEj6G-TTOLp8s2quT1o-YXobtPS7zyYEW2xZMoCx5EhASTC5EVt5he7spz46ilvQpPP8-vtOjbPDAaYzry8gihAy-4NPR4tag4F77w">
+</div>
+</div>
+</header>
+<!-- Kanban Board -->
+<main class="flex-1 p-6 bg-gray-50 grid grid-cols-5 gap-4 items-start overflow-y-auto">
+<!-- Column 1: Lead -->
+<div class="flex flex-col shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3 w-full">
+<div class="flex justify-between items-start mb-2 px-2">
+<div>
+<h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Lead <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">2</span></h3>
+<div class="col-total text-xs font-semibold text-gray-500 mt-1">$62,500</div>
+</div>
+<button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+<div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="lead">
+<div class="empty-state hidden border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400 text-sm mx-1 mt-2">
+    No deals here
+</div>
+<!-- Card -->
+<div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200" draggable="true">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-blue-100 text-blue-700">New</span>
+<button class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined text-sm">more_horiz</span></button>
+</div>
+<h4 class="deal-name font-semibold text-gray-900 mb-1">TechCorp SaaS Renewal</h4>
+<p class="deal-desc text-sm text-gray-500 mb-3">Enterprise software licensing for 500 seats.</p>
+<div class="flex justify-between items-center mt-auto">
+<span class="deal-value text-sm font-bold text-gray-700" data-value="50000">$50,000</span>
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full border-2 border-white object-cover" data-alt="A tiny profile thumbnail of a smiling woman with glasses, corporate setting, professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA7Bi73dFMabjVznOuwntQQ5GZPGy8L-D9_gwnw1vUcJ43Z8at8DsYuPrCW2fCc65aoLbX0vGmYTLp7JqAD-AMg5_tVqmp3CCTswEJNvJZ_1tcfJSzSHRaQvLLv6hkPqw3zfqCTAggLdc67IFeeGLekSFPpxnyWld8RlXjP0N8mVAP_cRTiosfZH-sfHm-UJ5bCS79EGwCVuiqE03ebpV3r6pDMXAYDDrtp4YP4IbbzRe-m6xvjXlWAjA">
+</div>
+</div>
+</div>
+<!-- Card -->
+<div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200" draggable="true">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-orange-100 text-orange-700">High Priority</span>
+</div>
+<h4 class="deal-name font-semibold text-gray-900 mb-1">Acme Corp Expansion</h4>
+<p class="deal-desc text-sm text-gray-500 mb-3">Additional warehouse management modules.</p>
+<div class="flex justify-between items-center mt-auto">
+<span class="deal-value text-sm font-bold text-gray-700" data-value="12500">$12,500</span>
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full border-2 border-white object-cover" data-alt="A tiny profile thumbnail of a man with a short beard, corporate setting, professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATKuIOPAw4InZuNmwr5THL9gqj97cCBQidaApTF7qcsokCRC8wG5Kcb98Xapa96ZBAPt2Iszxa-fvoGA3xMYrL8-o3zMxlH__6EuHLzHjsg1AxgtNl9H6T5YGA_92EnJA_52OYTjfAZjLnTUO3ab7Q60f8xB-XtsAQHPMhTmQJOytk4CmHSOibCGViwALZ0gDN41CVt8A5jjUf0rfdUVl_ODjGqI-uTQmlWyLS1bglvwGGFjWPxtzg1A">
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 2: Contacted -->
+<div class="flex flex-col shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3 w-full">
+<div class="flex justify-between items-start mb-2 px-2">
+<div>
+<h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Contacted <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">1</span></h3>
+<div class="col-total text-xs font-semibold text-gray-500 mt-1">$20,000</div>
+</div>
+<button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+<div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="contacted">
+<div class="empty-state hidden border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400 text-sm mx-1 mt-2">
+    No deals here
+</div>
+<!-- Card -->
+<div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200" draggable="true">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-purple-100 text-purple-700">Follow-up</span>
+</div>
+<h4 class="deal-name font-semibold text-gray-900 mb-1">Global Logistics API</h4>
+<p class="deal-desc text-sm text-gray-500 mb-3">Custom integration for freight tracking.</p>
+<div class="flex justify-between items-center mt-auto">
+<span class="deal-value text-sm font-bold text-gray-700" data-value="20000">$20,000</span>
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full border-2 border-white object-cover" data-alt="A tiny profile thumbnail of a woman, corporate setting, professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCVnA9gq6YS0WUi_jakTTD59fkT-Ym6u3LyS9YmMd5eH5qAiCq7p6ClMj-2Aqv3V7_ZrrlmWScl17Yp0Wl7UjRFpKJMBm8XwPabndrKQgi9f4NNCVYLC7jGCaiTKEI3oaXdYM9POgJUwFOOuFTDFJAkGF5illKKbrr2dXgBmDXRMb87WU5-hA2mH7yaK1BjrMMy_eNclSQKDjDo8bFSM5Zw6LzmE12fjNdkonuccAj7ieqW69Hsif8q9w">
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 3: Proposal -->
+<div class="flex flex-col shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3 w-full">
+<div class="flex justify-between items-start mb-2 px-2">
+<div>
+<h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Proposal <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">0</span></h3>
+<div class="col-total text-xs font-semibold text-gray-500 mt-1">$0</div>
+</div>
+<button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+<div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="proposal">
+<div class="empty-state border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400 text-sm mx-1 mt-2">
+    No deals here
+</div>
+</div>
+</div>
+<!-- Column 4: Negotiation -->
+<div class="flex flex-col shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3 w-full">
+<div class="flex justify-between items-start mb-2 px-2">
+<div>
+<h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Negotiation <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">1</span></h3>
+<div class="col-total text-xs font-semibold text-gray-500 mt-1">$0</div>
+</div>
+<button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+<div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="negotiation">
+<div class="empty-state hidden border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400 text-sm mx-1 mt-2">
+    No deals here
+</div>
+<!-- Card -->
+<div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200" draggable="true">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-yellow-100 text-yellow-800">Final Review</span>
+</div>
+<h4 class="deal-name font-semibold text-gray-900 mb-1">Stark Industries Setup</h4>
+<p class="deal-desc text-sm text-gray-500 mb-3">Full CRM deployment and training.</p>
+<div class="flex justify-between items-center mt-auto">
+<span class="deal-value text-sm font-bold text-gray-700" data-value="120000">$120,000</span>
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full border-2 border-white object-cover" data-alt="A tiny profile thumbnail of a man, corporate setting, professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuATJBsarfcHSs1bYgiT3ceSSNn1AgZ8KjrybagxSb9STXQHgDaLpy2CPs3MMF1_gf22uljrHCOOFLcRBoku2Cv8I5pSvqAq5RrJ7TEtkBAXQiTrCMfGHsbQKQLbPG8a54nAgbTLq1tWzXMZf-jdVYyLNt-3tKhsz04WOtmk52RVMX5V626qTDabNpmn0GgAi-MOcwhtK-1K9smDvHQiB8alZn81HBGmW8OHpMzDdfE4YRbI5TuiZBqukA">
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Column 5: Closed -->
+<div class="flex flex-col shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3 w-full">
+<div class="flex justify-between items-start mb-2 px-2">
+<div>
+<h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Closed <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">1</span></h3>
+<div class="col-total text-xs font-semibold text-gray-500 mt-1">$0</div>
+</div>
+<button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button>
+</div>
+<div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="closed">
+<div class="empty-state hidden border-2 border-dashed border-gray-300 rounded-lg p-6 text-center text-gray-400 text-sm mx-1 mt-2">
+    No deals here
+</div>
+<!-- Card -->
+<div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200 opacity-70" draggable="true">
+<div class="flex justify-between items-start mb-2">
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-green-100 text-green-700">Won</span>
+</div>
+<h4 class="deal-name font-semibold text-gray-900 mb-1">Wayne Ent Consulting</h4>
+<p class="deal-desc text-sm text-gray-500 mb-3">Q3 Strategy planning sessions.</p>
+<div class="flex justify-between items-center mt-auto">
+<span class="deal-value text-sm font-bold text-gray-700" data-value="15000">$15,000</span>
+<div class="flex -space-x-2">
+<img class="w-6 h-6 rounded-full border-2 border-white object-cover" data-alt="A tiny profile thumbnail of a woman, corporate setting, professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuABqRWZxTyJNcy3hXULtvCt2ZuMslP0yZFOlmhd2gid1f4mY-9tt9ZXusYWtwX2grC0NwE7fc-8HBUS2ErUzyHsam9DToT6k36H7HzKhBY42-jDNNUpXN6kBHuA5EwlqwYzmoiogqdqdi7tYX6qfsWJev83CfmbrqmhXoc-M1an2acPZj-6ij1L3fzQbiE7Zp4EspwJAQT4CzxSXh60PWyAT4i0QO0loXvdczOff6QMZIcuRrfA1QQMkw">
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col w-full shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3"> <div class="flex justify-between items-start mb-2 px-2"> <div> <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Negotiation <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">2</span></h3> <div class="col-total text-xs font-semibold text-gray-500 mt-1">$57,000</div> </div> <button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button> </div> <div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="negotiation"> <div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200" draggable="true"> <div class="flex justify-between items-start mb-2"> <span class="text-xs font-medium px-2 py-0.5 rounded bg-yellow-100 text-yellow-800">Final Review</span> </div> <h4 class="deal-name font-semibold text-gray-900 mb-1">Skyline Analytics</h4> <p class="deal-desc text-sm text-gray-500 mb-3">Enterprise data platform setup.</p> <div class="flex justify-between items-center mt-auto"> <span class="deal-value text-sm font-bold text-gray-700" data-value="45000">$45,000</span> </div> </div> <div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200" draggable="true"> <div class="flex justify-between items-start mb-2"> <span class="text-xs font-medium px-2 py-0.5 rounded bg-blue-100 text-blue-700">Active</span> </div> <h4 class="deal-name font-semibold text-gray-900 mb-1">CloudSync Integration</h4> <p class="deal-desc text-sm text-gray-500 mb-3">API middleware development.</p> <div class="flex justify-between items-center mt-auto"> <span class="deal-value text-sm font-bold text-gray-700" data-value="12000">$12,000</span> </div> </div> </div> </div><div class="flex flex-col w-full shrink-0 h-full rounded-xl bg-gray-100/50 border border-gray-200/60 p-3"> <div class="flex justify-between items-start mb-2 px-2"> <div> <h3 class="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">Closed <span class="col-count text-xs font-medium bg-gray-200 text-gray-600 px-2 py-0.5 rounded-full">2</span></h3> <div class="col-total text-xs font-semibold text-gray-500 mt-1">$115,000</div> </div> <button class="add-card-btn p-1 text-gray-400 hover:bg-gray-200 hover:text-gray-700 rounded transition-colors"><span class="material-symbols-outlined text-sm">add</span></button> </div> <div class="kanban-col flex-1 space-y-3 overflow-y-auto pr-1 rounded-lg" data-status="closed"> <div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200 opacity-70" draggable="true"> <div class="flex justify-between items-start mb-2"> <span class="text-xs font-medium px-2 py-0.5 rounded bg-green-100 text-green-700">Won</span> </div> <h4 class="deal-name font-semibold text-gray-900 mb-1">Terraform Ltd</h4> <p class="deal-desc text-sm text-gray-500 mb-3">Infrastructure consulting.</p> <div class="flex justify-between items-center mt-auto"> <span class="deal-value text-sm font-bold text-gray-700" data-value="85000">$85,000</span> </div> </div> <div class="kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200 opacity-70" draggable="true"> <div class="flex justify-between items-start mb-2"> <span class="text-xs font-medium px-2 py-0.5 rounded bg-green-100 text-green-700">Won</span> </div> <h4 class="deal-name font-semibold text-gray-900 mb-1">Vortex Media</h4> <p class="deal-desc text-sm text-gray-500 mb-3">Content delivery network.</p> <div class="flex justify-between items-center mt-auto"> <span class="deal-value text-sm font-bold text-gray-700" data-value="30000">$30,000</span> </div> </div> </div> </div></main>
+</div>
+<!-- Modals -->
+<!-- Deal Details Modal -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm" id="deal-modal">
+<div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+<button class="absolute top-4 right-4 text-gray-400 hover:text-gray-700" id="close-deal-modal">
+<span class="material-symbols-outlined">close</span>
+</button>
+<h2 class="text-xl font-bold text-gray-900 mb-2" id="modal-deal-name">Deal Name</h2>
+<div class="flex items-center gap-2 mb-4">
+<span class="text-xs font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-700" id="modal-deal-status">Status</span>
+<span class="text-sm font-bold text-green-700 bg-green-50 px-2 py-0.5 rounded" id="modal-deal-value">$0</span>
+</div>
+<div class="mb-4">
+<h4 class="text-sm font-semibold text-gray-700 mb-1">Description</h4>
+<p class="text-sm text-gray-600" id="modal-deal-desc">Deal description here...</p>
+</div>
+</div>
+</div>
+<!-- New Deal Modal -->
+<div class="hidden fixed inset-0 z-50 flex items-center justify-center bg-gray-900/50 backdrop-blur-sm" id="new-deal-modal">
+<div class="bg-white rounded-xl shadow-xl w-full max-w-md p-6 relative">
+<button class="absolute top-4 right-4 text-gray-400 hover:text-gray-700" id="close-new-deal-modal">
+<span class="material-symbols-outlined">close</span>
+</button>
+<h2 class="text-xl font-bold text-gray-900 mb-4">Create New Deal</h2>
+<form class="space-y-4" id="new-deal-form">
+<input id="new-deal-col" type="hidden" value="lead">
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Deal Name</label>
+<input class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" id="new-deal-name" required="" type="text">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Value ($)</label>
+<input class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" id="new-deal-value" required="" type="number">
+</div>
+<div>
+<label class="block text-sm font-medium text-gray-700 mb-1">Description</label>
+<textarea class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500" id="new-deal-desc" rows="3"></textarea>
+</div>
+<div class="flex justify-end gap-3 mt-6">
+<button class="close-new-btn px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-md hover:bg-gray-50" type="button">Cancel</button>
+<button class="px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-md hover:bg-blue-700" type="submit">Add Deal</button>
+</div>
+</form>
+</div>
+</div>
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            let cards = document.querySelectorAll('.kanban-card');
+            const columns = document.querySelectorAll('.kanban-col');
+            const searchInput = document.getElementById('pipeline-search');
+            
+            // Modals
+            const dealModal = document.getElementById('deal-modal');
+            const newDealModal = document.getElementById('new-deal-modal');
+            
+            function formatCurrency(value) {
+                return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(value);
+            }
+
+            function updateCountsAndTotals() {
+                const cols = document.querySelectorAll('.flex.flex-col.w-80');
+                cols.forEach(col => {
+                    const kanbanCol = col.querySelector('.kanban-col');
+                    const visibleCards = [...kanbanCol.querySelectorAll('.kanban-card')].filter(c => !c.classList.contains('hidden'));
+                    
+                    // Count
+                    const countSpan = col.querySelector('.col-count');
+                    if(countSpan) countSpan.textContent = visibleCards.length;
+                    
+                    // Total
+                    const totalSpan = col.querySelector('.col-total');
+                    let total = 0;
+                    visibleCards.forEach(c => {
+                        const valEl = c.querySelector('.deal-value');
+                        if (valEl && valEl.dataset.value) {
+                            total += parseInt(valEl.dataset.value) || 0;
+                        }
+                    });
+                    if(totalSpan) totalSpan.textContent = formatCurrency(total);
+                    
+                    // Empty State
+                    const emptyState = kanbanCol.querySelector('.empty-state');
+                    if (emptyState) {
+                        if (visibleCards.length === 0) {
+                            emptyState.classList.remove('hidden');
+                        } else {
+                            emptyState.classList.add('hidden');
+                        }
+                    }
+                });
+            }
+
+            function attachCardEvents(card) {
+                card.addEventListener('dragstart', () => {
+                    card.classList.add('dragging');
+                });
+
+                card.addEventListener('dragend', () => {
+                    card.classList.remove('dragging');
+                    updateCountsAndTotals();
+                });
+                
+                card.addEventListener('click', (e) => {
+                    if (e.target.closest('button')) return; // Ignore button clicks inside card
+                    
+                    const name = card.querySelector('.deal-name').textContent;
+                    const desc = card.querySelector('.deal-desc').textContent;
+                    const val = card.querySelector('.deal-value').textContent;
+                    const statusBadge = card.querySelector('.px-2.py-0\\.5.rounded');
+                    
+                    document.getElementById('modal-deal-name').textContent = name;
+                    document.getElementById('modal-deal-desc').textContent = desc;
+                    document.getElementById('modal-deal-value').textContent = val;
+                    
+                    const statusEl = document.getElementById('modal-deal-status');
+                    if (statusBadge) {
+                        statusEl.textContent = statusBadge.textContent;
+                        statusEl.className = statusBadge.className;
+                    }
+                    
+                    dealModal.classList.remove('hidden');
+                });
+            }
+
+            cards.forEach(attachCardEvents);
+
+            columns.forEach(column => {
+                column.addEventListener('dragover', e => {
+                    e.preventDefault();
+                    column.classList.add('drag-over');
+                    const afterElement = getDragAfterElement(column, e.clientY);
+                    const draggable = document.querySelector('.dragging');
+                    if (draggable) {
+                        if (afterElement == null) {
+                            column.appendChild(draggable);
+                        } else {
+                            column.insertBefore(draggable, afterElement);
+                        }
+                    }
+                });
+
+                column.addEventListener('dragleave', () => {
+                    column.classList.remove('drag-over');
+                });
+
+                column.addEventListener('drop', () => {
+                    column.classList.remove('drag-over');
+                    updateCountsAndTotals();
+                });
+            });
+
+            function getDragAfterElement(container, y) {
+                const draggableElements = [...container.querySelectorAll('.kanban-card:not(.dragging):not(.hidden)')];
+
+                return draggableElements.reduce((closest, child) => {
+                    const box = child.getBoundingClientRect();
+                    const offset = y - box.top - box.height / 2;
+                    if (offset < 0 && offset > closest.offset) {
+                        return { offset: offset, element: child };
+                    } else {
+                        return closest;
+                    }
+                }, { offset: Number.NEGATIVE_INFINITY }).element;
+            }
+
+            // Search Filtering
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                document.querySelectorAll('.kanban-card').forEach(card => {
+                    const name = card.querySelector('.deal-name').textContent.toLowerCase();
+                    if (name.includes(query)) {
+                        card.classList.remove('hidden');
+                    } else {
+                        card.classList.add('hidden');
+                    }
+                });
+                updateCountsAndTotals();
+            });
+
+            // Modals Logic
+            document.getElementById('close-deal-modal').addEventListener('click', () => {
+                dealModal.classList.add('hidden');
+            });
+            
+            document.getElementById('create-new-btn').addEventListener('click', () => {
+                document.getElementById('new-deal-col').value = 'lead';
+                newDealModal.classList.remove('hidden');
+            });
+            
+            document.querySelectorAll('.close-new-btn, #close-new-deal-modal').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    newDealModal.classList.add('hidden');
+                    document.getElementById('new-deal-form').reset();
+                });
+            });
+            
+            // Add card buttons in columns
+            document.querySelectorAll('.add-card-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const colId = e.target.closest('.w-80').querySelector('.kanban-col').dataset.status;
+                    document.getElementById('new-deal-col').value = colId;
+                    newDealModal.classList.remove('hidden');
+                });
+            });
+            
+            // Form Submit
+            document.getElementById('new-deal-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const name = document.getElementById('new-deal-name').value;
+                const value = document.getElementById('new-deal-value').value;
+                const desc = document.getElementById('new-deal-desc').value;
+                const colId = document.getElementById('new-deal-col').value;
+                
+                const col = document.querySelector(`.kanban-col[data-status="${colId}"]`);
+                if (col) {
+                    const newCard = document.createElement('div');
+                    newCard.className = 'kanban-card bg-white p-4 rounded-lg shadow-sm border border-gray-200';
+                    newCard.draggable = true;
+                    newCard.innerHTML = `
+                        <div class="flex justify-between items-start mb-2">
+                            <span class="text-xs font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-700">New Deal</span>
+                            <button class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined text-sm">more_horiz</span></button>
+                        </div>
+                        <h4 class="deal-name font-semibold text-gray-900 mb-1">${name}</h4>
+                        <p class="deal-desc text-sm text-gray-500 mb-3">${desc}</p>
+                        <div class="flex justify-between items-center mt-auto">
+                            <span class="deal-value text-sm font-bold text-gray-700" data-value="${value}">${formatCurrency(value)}</span>
+                            <div class="flex -space-x-2">
+                                <div class="w-6 h-6 rounded-full bg-gray-200 border-2 border-white flex items-center justify-center text-[10px] text-gray-500 font-bold">U</div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    col.appendChild(newCard);
+                    attachCardEvents(newCard);
+                    updateCountsAndTotals();
+                }
+                
+                newDealModal.classList.add('hidden');
+                e.target.reset();
+            });
+
+            // Initial Calculate
+            updateCountsAndTotals();
+        });
+    </script>
+
+
+</body></html>

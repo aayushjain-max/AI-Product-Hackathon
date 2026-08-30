@@ -1,0 +1,527 @@
+<!DOCTYPE html><html lang="en" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Prospects List &amp; Details</title>
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<!-- Material Icons -->
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+<style data-purpose="custom-utilities">
+    /* Custom utility classes if needed, though Tailwind handles most */
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    
+    /* Transitions for the slide-over panel */
+    .drawer-open {
+      transform: translateX(0);
+    }
+    .drawer-closed {
+      transform: translateX(100%);
+    }
+    .overlay-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .overlay-closed {
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased h-screen flex overflow-hidden max-h-screen h-screen">
+<!-- BEGIN: Sidebar Navigation -->
+<aside class="w-64 bg-slate-900 text-white flex flex-col hidden md:flex h-screen" data-purpose="sidebar">
+<!-- Brand / Logo Area -->
+<div class="h-16 flex items-center px-6 border-b border-slate-800">
+<span class="material-symbols-outlined mr-2 text-indigo-400">stacked_line_chart</span>
+<span class="text-lg font-bold tracking-wider">CRM Pro</span>
+</div>
+<!-- Navigation Links -->
+<nav class="flex-1 px-4 py-6 space-y-1 overflow-y-auto">
+<a class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 group transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-slate-400 group-hover:text-white">dashboard</span>
+        Dashboard
+      </a>
+<a class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md bg-indigo-600 text-white group transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-white">groups</span>
+        Prospects
+      </a>
+<a class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 group transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-slate-400 group-hover:text-white">storefront</span>
+        Customers
+      </a>
+<a class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 group transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-slate-400 group-hover:text-white">campaign</span>
+        Campaigns
+      </a>
+<a class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 group transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-slate-400 group-hover:text-white">bar_chart</span>
+        Reports
+      </a>
+</nav>
+<!-- Bottom Settings Link -->
+<div class="p-4 border-t border-slate-800">
+<a class="flex items-center px-3 py-2.5 text-sm font-medium rounded-md text-slate-300 hover:text-white hover:bg-slate-800 transition-colors" href="#">
+<span class="material-symbols-outlined mr-3 text-slate-400">settings</span>
+        Settings
+      </a>
+</div>
+</aside>
+<!-- END: Sidebar Navigation -->
+<!-- BEGIN: Main Content Area -->
+<div class="flex-1 flex flex-col overflow-hidden">
+<!-- BEGIN: Top Header -->
+<header class="h-16 bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 lg:px-8 z-10" data-purpose="top-navigation">
+<!-- Left: Mobile menu button & Search -->
+<div class="flex items-center flex-1">
+<button class="md:hidden text-gray-500 hover:text-gray-700 focus:outline-none mr-4">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="max-w-md w-full lg:max-w-xs relative hidden sm:block">
+<div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+<span class="material-symbols-outlined text-gray-400 text-sm">search</span>
+</div>
+<input class="block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md leading-5 bg-gray-50 placeholder-gray-500 focus:outline-none focus:placeholder-gray-400 focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm transition duration-150 ease-in-out" placeholder="Search prospects..." type="text">
+</div>
+</div>
+<!-- Right: Utility Icons & Profile -->
+<div class="flex items-center space-x-4">
+<!-- Added calendar icon as requested -->
+<button aria-label="Calendar" class="p-1 text-gray-400 hover:text-gray-500 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+<span class="material-symbols-outlined">calendar_today</span>
+</button>
+<button aria-label="Help" class="p-1 text-gray-400 hover:text-gray-500 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500">
+<span class="material-symbols-outlined">help_outline</span>
+</button>
+<button aria-label="Notifications" class="p-1 text-gray-400 hover:text-gray-500 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500 relative">
+<span class="material-symbols-outlined">notifications_none</span>
+<!-- Notification Badge -->
+<span class="absolute top-1 right-1 block h-2 w-2 rounded-full bg-red-400 ring-2 ring-white"></span>
+</button>
+<!-- User Profile Dropdown Placeholder -->
+<div class="relative ml-3 border-l pl-4 border-gray-200">
+<button aria-haspopup="true" class="flex items-center max-w-xs text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500" id="user-menu">
+<img alt="User Avatar" class="h-8 w-8 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDqJf5DCZn2QPt2YpYeUknSXmNFxLCPb05miV4ciF3G_52Nvkz_HIhqk6R7J-yJ-xb0O27BzZOznrOR9n1cl3zOlkjR2wTdYkqUWecmSd1pJwS0G5F51SbPoiagsQzJD1MeUVrXrW5KT7tdKMeWR_0GS-0BLVLJF7_MsvdOvqJFncZhcxO9tgMBGnD2uB6QdgbbErGCn7skLClwUS30u2UJAN15zBNc-aUKU5W3c4qWsyZ4gjC3DmwFAA">
+<span class="ml-2 hidden sm:block text-gray-700 font-medium text-sm">Jane Doe</span>
+<span class="material-symbols-outlined ml-1 text-gray-400 hidden sm:block">expand_more</span>
+</button>
+</div>
+</div>
+</header>
+<!-- END: Top Header -->
+<!-- BEGIN: Main Page Content -->
+<main class="flex-1 overflow-y-auto bg-gray-50 p-4 sm:p-6 lg:p-8 relative h-full min-h-0 flex-col" data-purpose="main-content">
+<!-- Page Header & Actions -->
+<div class="sm:flex sm:items-center sm:justify-between mb-6">
+<div>
+<h1 class="text-2xl font-bold text-gray-900">Prospects</h1>
+<p class="mt-1 text-sm text-gray-500">A list of all active prospects in your pipeline.</p>
+</div>
+<div class="mt-4 sm:mt-0 flex space-x-3">
+<button class="inline-flex items-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" type="button">
+<span class="material-symbols-outlined mr-2 text-gray-400 -ml-1">filter_list</span>
+            Filters
+          </button>
+<button class="inline-flex items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" type="button">
+<span class="material-symbols-outlined mr-2 text-white -ml-1">add</span>
+            Add Prospect
+          </button>
+</div>
+</div>
+<!-- BEGIN: Data Table Container -->
+<div class="bg-white shadow overflow-hidden sm:rounded-lg border border-gray-200">
+<div class="overflow-x-auto">
+<table class="min-w-full divide-y divide-gray-200">
+<thead class="bg-gray-50">
+<tr>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">
+<div class="flex items-center">
+<input class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded mr-3" type="checkbox">
+                    Name
+                  </div>
+</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">Company</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">Status</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">Lead Score</th>
+<th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider" scope="col">Last Contacted</th>
+<th class="relative px-6 py-3" scope="col">
+<span class="sr-only">Actions</span>
+</th>
+</tr>
+</thead>
+<tbody class="bg-white divide-y divide-gray-200">
+<!-- Row 1 -->
+<tr class="hover:bg-gray-50 transition-colors prospect-row" data-avatar="https://lh3.googleusercontent.com/aida-public/AB6AXuC6OjE9ODqtF70A03JFi9B2wOc61yXIfbLdh3VoYxbCKzj4riRl5QtC47QxIJqzZ8SgXtvIpC0OYuIM8_X73RkgVtLzoykzPmdTkqfWXoo-95Cpnuc3-ZISUNYTZu4uFTo62yMHc2qpqjpUkA05EtgQuvtfwX9Ebso00xhFmZyRSLNVYrNfRKYK3eIDKHK6RbSvgNs8ksBfJSu3JyI9Tu4cGo_9j-gRuribWEKK2ZqkRxTqnO9-omMRjQ" data-company="TechCorp Inc." data-email="alex.smith@example.com" data-name="Alex Smith" data-score="85">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded mr-4" type="checkbox">
+<div class="flex-shrink-0 h-10 w-10 cursor-pointer prospect-trigger">
+<img alt="Avatar" class="h-10 w-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6OjE9ODqtF70A03JFi9B2wOc61yXIfbLdh3VoYxbCKzj4riRl5QtC47QxIJqzZ8SgXtvIpC0OYuIM8_X73RkgVtLzoykzPmdTkqfWXoo-95Cpnuc3-ZISUNYTZu4uFTo62yMHc2qpqjpUkA05EtgQuvtfwX9Ebso00xhFmZyRSLNVYrNfRKYK3eIDKHK6RbSvgNs8ksBfJSu3JyI9Tu4cGo_9j-gRuribWEKK2ZqkRxTqnO9-omMRjQ">
+</div>
+<div class="ml-4 cursor-pointer prospect-trigger">
+<div class="text-sm font-medium text-indigo-600 hover:text-indigo-900">Alex Smith</div>
+<div class="text-sm text-gray-500">alex.smith@example.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900">TechCorp Inc.</div>
+<div class="text-sm text-gray-500">Software</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">Active</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="text-sm text-gray-900 font-medium mr-2">85</span>
+<div class="w-16 bg-gray-200 rounded-full h-1.5">
+<div class="bg-green-500 h-1.5 rounded-full" style="width: 85%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  Oct 24, 2023
+                </td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-indigo-600 focus:outline-none">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 2 -->
+<tr class="hover:bg-gray-50 transition-colors prospect-row" data-avatar="https://lh3.googleusercontent.com/aida-public/AB6AXuDMRwd8n0ZEQviB43rREsd0EPOA_6ltOgr-ll6HbLqw7TrW4dlpFGgqTrfOyynVjpdJTpyI59Rl2FnlGJcYtrioDMJyEB2r7eiTUgc-GtEZVB1_v6P_WdIidrFbgbor306JnK-dM_nnAdmG-jUwYaEX_8zfM582BIzWN8atnl15CdkNQOiHOyfKy7a62tPhK2MMbUiYmxDA7_VYPIFuW3La3k-1tfksgPNddGV-TRugirPAEfbAm7euig" data-company="Global Logistics" data-email="maria.j@logistics.com" data-name="Maria Johnson" data-score="62">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded mr-4" type="checkbox">
+<div class="flex-shrink-0 h-10 w-10 cursor-pointer prospect-trigger">
+<img alt="Avatar" class="h-10 w-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMRwd8n0ZEQviB43rREsd0EPOA_6ltOgr-ll6HbLqw7TrW4dlpFGgqTrfOyynVjpdJTpyI59Rl2FnlGJcYtrioDMJyEB2r7eiTUgc-GtEZVB1_v6P_WdIidrFbgbor306JnK-dM_nnAdmG-jUwYaEX_8zfM582BIzWN8atnl15CdkNQOiHOyfKy7a62tPhK2MMbUiYmxDA7_VYPIFuW3La3k-1tfksgPNddGV-TRugirPAEfbAm7euig">
+</div>
+<div class="ml-4 cursor-pointer prospect-trigger">
+<div class="text-sm font-medium text-indigo-600 hover:text-indigo-900">Maria Johnson</div>
+<div class="text-sm text-gray-500">maria.j@logistics.com</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900">Global Logistics</div>
+<div class="text-sm text-gray-500">Shipping</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-yellow-100 text-yellow-800">Pending</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="text-sm text-gray-900 font-medium mr-2">62</span>
+<div class="w-16 bg-gray-200 rounded-full h-1.5">
+<div class="bg-yellow-500 h-1.5 rounded-full" style="width: 62%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  Oct 20, 2023
+                </td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-indigo-600 focus:outline-none">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+<!-- Row 3 -->
+<tr class="hover:bg-gray-50 transition-colors prospect-row" data-avatar="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_9cbeerzgaTRrmJW6uidB1rC5vouZBc6lvwU49Q_1TCK60f0FSdp2t67NT2QgPbyLftPdBc3CbfECPnZMHFaKLb_HJuBh3fcEgq6KtqwwoQTtC7Uhuvthl2JCq7T4V2gPi7C5oD1rwCb9GuTtqkHo418dOLTQO6bnxbr0Ay8qybzDDqWH4Wh3RpQrPsZGybt9lAElVVzpYDzwR8nfWhCUKDZiQeUJkjhLGxjnRHuGQtoQ1XKZoUPGw" data-company="Nexus Health" data-email="kevin@nexushealth.net" data-name="Kevin Lee" data-score="24">
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<input class="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300 rounded mr-4" type="checkbox">
+<div class="flex-shrink-0 h-10 w-10 cursor-pointer prospect-trigger">
+<img alt="Avatar" class="h-10 w-10 rounded-full" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_9cbeerzgaTRrmJW6uidB1rC5vouZBc6lvwU49Q_1TCK60f0FSdp2t67NT2QgPbyLftPdBc3CbfECPnZMHFaKLb_HJuBh3fcEgq6KtqwwoQTtC7Uhuvthl2JCq7T4V2gPi7C5oD1rwCb9GuTtqkHo418dOLTQO6bnxbr0Ay8qybzDDqWH4Wh3RpQrPsZGybt9lAElVVzpYDzwR8nfWhCUKDZiQeUJkjhLGxjnRHuGQtoQ1XKZoUPGw">
+</div>
+<div class="ml-4 cursor-pointer prospect-trigger">
+<div class="text-sm font-medium text-indigo-600 hover:text-indigo-900">Kevin Lee</div>
+<div class="text-sm text-gray-500">kevin@nexushealth.net</div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="text-sm text-gray-900">Nexus Health</div>
+<div class="text-sm text-gray-500">Healthcare</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-red-100 text-red-800">Cold</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="flex items-center">
+<span class="text-sm text-gray-900 font-medium mr-2">24</span>
+<div class="w-16 bg-gray-200 rounded-full h-1.5">
+<div class="bg-red-500 h-1.5 rounded-full" style="width: 24%"></div>
+</div>
+</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                  Sep 15, 2023
+                </td>
+<td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+<button class="text-gray-400 hover:text-indigo-600 focus:outline-none">
+<span class="material-symbols-outlined">more_vert</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination / Footer -->
+<div class="bg-white px-4 py-3 border-t border-gray-200 flex items-center justify-between sm:px-6">
+<div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
+<div>
+<p class="text-sm text-gray-700">
+                Showing <span class="font-medium">1</span> to <span class="font-medium">3</span> of <span class="font-medium">24</span> results
+              </p>
+</div>
+<div>
+<nav aria-label="Pagination" class="relative z-0 inline-flex rounded-md shadow-sm -space-x-px">
+<a class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" href="#">
+<span class="sr-only">Previous</span>
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</a>
+<a aria-current="page" class="z-10 bg-indigo-50 border-indigo-500 text-indigo-600 relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">
+                  1
+                </a>
+<a class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">
+                  2
+                </a>
+<a class="bg-white border-gray-300 text-gray-500 hover:bg-gray-50 relative inline-flex items-center px-4 py-2 border text-sm font-medium" href="#">
+                  3
+                </a>
+<a class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50" href="#">
+<span class="sr-only">Next</span>
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</a>
+</nav>
+</div>
+</div>
+</div>
+</div>
+<!-- END: Data Table Container -->
+</main>
+<!-- END: Main Page Content -->
+</div>
+<!-- END: Main Content Area -->
+<!-- BEGIN: Slide-over Drawer -->
+<div aria-hidden="true" class="fixed inset-0 overflow-hidden z-50 overlay-closed transition-opacity duration-300 ease-in-out bg-gray-500 bg-opacity-75" id="drawer-overlay"></div>
+<div class="fixed inset-y-0 right-0 max-w-sm w-full flex drawer-closed transition-transform duration-300 ease-in-out z-50 h-screen" id="slide-over-panel">
+<div class="w-full h-full bg-white shadow-xl flex flex-col overflow-y-scroll border-l border-gray-200 max-h-full">
+<div class="px-4 py-6 sm:px-6 bg-gray-50 border-b border-gray-200 flex items-start justify-between">
+<div class="flex items-center space-x-4">
+<img alt="Avatar" class="h-12 w-12 rounded-full object-cover shadow-sm border border-gray-200" id="drawer-avatar" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgcng9IjgiIGZpbGw9IiNlOGVhZWQiLz48cGF0aCBkPSJNMTcwIDEzMCBsMzAgNDAgbDIwLTE1IGw0MCA1NSBIMTQweiIgZmlsbD0iI2JkYzFjNiIvPjxjaXJjbGUgY3g9IjI1MCIgY3k9IjEyMCIgcj0iMTgiIGZpbGw9IiNiZGMxYzYiLz48L3N2Zz4=">
+<div>
+<h2 class="text-lg font-bold text-gray-900" id="drawer-name">Prospect Name</h2>
+<p class="text-sm font-medium text-indigo-600" id="drawer-company">Company Name</p>
+</div>
+</div>
+<div class="ml-3 h-7 flex items-center">
+<button class="bg-white rounded-md text-gray-400 hover:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 p-1 border border-transparent hover:border-gray-200 transition-colors" id="close-drawer">
+<span class="sr-only">Close panel</span>
+<span class="material-symbols-outlined">close</span>
+</button>
+</div>
+</div>
+<div class="px-4 py-6 sm:px-6 space-y-8 flex-1">
+<!-- Contact Info -->
+<div>
+<h3 class="text-sm font-semibold text-gray-900 tracking-wide uppercase border-b border-gray-200 pb-2 mb-4">Contact Information</h3>
+<dl class="space-y-3">
+<div class="flex justify-between items-center text-sm">
+<dt class="text-gray-500 flex items-center"><span class="material-symbols-outlined text-[18px] mr-2">mail</span> Email</dt>
+<dd class="text-gray-900 font-medium" id="drawer-email">email@example.com</dd>
+</div>
+<div class="flex justify-between items-center text-sm">
+<dt class="text-gray-500 flex items-center"><span class="material-symbols-outlined text-[18px] mr-2">call</span> Phone</dt>
+<dd class="text-gray-900 font-medium">+1 (555) 123-4567</dd>
+</div>
+</dl>
+</div>
+<!-- Lead Score -->
+<div>
+<h3 class="text-sm font-semibold text-gray-900 tracking-wide uppercase border-b border-gray-200 pb-2 mb-4">Lead Status</h3>
+<div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+<div class="flex justify-between items-center mb-2">
+<span class="text-sm font-medium text-gray-700">Current Score</span>
+<span class="text-lg font-bold text-indigo-600" id="drawer-score-text">0</span>
+</div>
+<div class="w-full bg-gray-200 rounded-full h-2.5">
+<div class="bg-indigo-600 h-2.5 rounded-full" id="drawer-score-bar" style="width: 0%"></div>
+</div>
+</div>
+</div>
+<!-- Timeline -->
+<div>
+<h3 class="text-sm font-semibold text-gray-900 tracking-wide uppercase border-b border-gray-200 pb-2 mb-4">Recent Activity</h3>
+<ul class="-mb-8" role="list">
+<li class="">
+<div class="relative pb-8">
+<span aria-hidden="true" class="absolute top-4 left-4 -ml-px h-full w-0.5 bg-gray-200"></span>
+<div class="relative flex space-x-3">
+<div>
+<span class="h-8 w-8 rounded-full bg-indigo-50 flex items-center justify-center ring-8 ring-white">
+<span class="material-symbols-outlined text-indigo-600 text-[18px]">email</span>
+</span>
+</div>
+<div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+<div>
+<p class="text-sm text-gray-500">Sent initial outreach email</p>
+</div>
+<div class="text-right text-sm whitespace-nowrap text-gray-500">
+<time datetime="2023-10-24">Oct 24</time>
+</div>
+</div>
+</div>
+</div>
+</li>
+<li class="">
+<div class="relative pb-8">
+<div class="relative flex space-x-3">
+<div>
+<span class="h-8 w-8 rounded-full bg-green-50 flex items-center justify-center ring-8 ring-white">
+<span class="material-symbols-outlined text-green-600 text-[18px]">ads_click</span>
+</span>
+</div>
+<div class="min-w-0 flex-1 pt-1.5 flex justify-between space-x-4">
+<div>
+<p class="text-sm text-gray-500">Clicked pricing page link</p>
+</div>
+<div class="text-right text-sm whitespace-nowrap text-gray-500">
+<time datetime="2023-10-25">Oct 25</time>
+</div>
+</div>
+</div>
+</div>
+</li>
+</ul>
+</div>
+<!-- Pending Tasks -->
+<div>
+<h3 class="text-sm font-semibold text-gray-900 tracking-wide uppercase border-b border-gray-200 pb-2 mb-4">Documents &amp; Attachments</h3>
+<button class="w-full flex items-center justify-center px-4 py-2 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 mb-4">
+<span class="material-symbols-outlined mr-2 text-gray-400">upload_file</span>
+    Upload Document
+  </button>
+<ul class="space-y-2">
+<li class="flex items-center justify-between p-2 bg-gray-50 rounded-md border border-gray-200">
+<div class="flex items-center">
+<span class="material-symbols-outlined text-gray-400 mr-2">description</span>
+<span class="text-xs font-medium text-gray-700">Meeting_Notes_Oct24.pdf</span>
+</div>
+<span class="text-[10px] text-gray-400">1.2 MB</span>
+</li>
+<li class="flex items-center justify-between p-2 bg-gray-50 rounded-md border border-gray-200">
+<div class="flex items-center">
+<span class="material-symbols-outlined text-gray-400 mr-2">description</span>
+<span class="text-xs font-medium text-gray-700">Project_Requirements.docx</span>
+</div>
+<span class="text-[10px] text-gray-400">850 KB</span>
+</li>
+</ul>
+</div><div>
+<h3 class="text-sm font-semibold text-gray-900 tracking-wide uppercase border-b border-gray-200 pb-2 mb-4">Pending Tasks</h3>
+<ul class="space-y-3">
+<li class="flex items-center">
+<input class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" type="checkbox">
+<span class="ml-3 text-sm text-gray-700">Prepare proposal</span>
+</li>
+<li class="flex items-center">
+<input class="h-4 w-4 text-indigo-600 border-gray-300 rounded focus:ring-indigo-500" type="checkbox">
+<span class="ml-3 text-sm text-gray-700">Follow-up call</span>
+</li>
+</ul>
+</div>
+<!-- Associates -->
+<div>
+<h3 class="text-sm font-semibold text-gray-900 tracking-wide uppercase border-b border-gray-200 pb-2 mb-4">Associates</h3>
+<div class="space-y-3">
+<div class="flex items-center">
+<img alt="Associate" class="h-8 w-8 rounded-full border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDMRwd8n0ZEQviB43rREsd0EPOA_6ltOgr-ll6HbLqw7TrW4dlpFGgqTrfOyynVjpdJTpyI59Rl2FnlGJcYtrioDMJyEB2r7eiTUgc-GtEZVB1_v6P_WdIidrFbgbor306JnK-dM_nnAdmG-jUwYaEX_8zfM582BIzWN8atnl15CdkNQOiHOyfKy7a62tPhK2MMbUiYmxDA7_VYPIFuW3La3k-1tfksgPNddGV-TRugirPAEfbAm7euig">
+<div class="ml-3">
+<p class="text-sm font-medium text-gray-900">Maria Johnson</p>
+<p class="text-xs text-gray-500">Operations Manager</p>
+</div>
+</div>
+<div class="flex items-center">
+<img alt="Associate" class="h-8 w-8 rounded-full border border-gray-200" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7_9cbeerzgaTRrmJW6uidB1rC5vouZBc6lvwU49Q_1TCK60f0FSdp2t67NT2QgPbyLftPdBc3CbfECPnZMHFaKLb_HJuBh3fcEgq6KtqwwoQTtC7Uhuvthl2JCq7T4V2gPi7C5oD1rwCb9GuTtqkHo418dOLTQO6bnxbr0Ay8qybzDDqWH4Wh3RpQrPsZGybt9lAElVVzpYDzwR8nfWhCUKDZiQeUJkjhLGxjnRHuGQtoQ1XKZoUPGw">
+<div class="ml-3">
+<p class="text-sm font-medium text-gray-900">Kevin Lee</p>
+<p class="text-xs text-gray-500">Technical Lead</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Documents & Attachments -->
+</div>
+<div class="p-4 border-t border-gray-200 bg-gray-50">
+<button class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500" type="button">
+            View Full Profile
+        </button>
+</div>
+</div>
+</div>
+<!-- END: Slide-over Drawer -->
+<!-- JavaScript for Drawer Logic -->
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const overlay = document.getElementById('drawer-overlay');
+    const panel = document.getElementById('slide-over-panel');
+    const closeBtn = document.getElementById('close-drawer');
+    const triggers = document.querySelectorAll('.prospect-trigger');
+
+    // Drawer Elements
+    const dName = document.getElementById('drawer-name');
+    const dCompany = document.getElementById('drawer-company');
+    const dEmail = document.getElementById('drawer-email');
+    const dAvatar = document.getElementById('drawer-avatar');
+    const dScoreText = document.getElementById('drawer-score-text');
+    const dScoreBar = document.getElementById('drawer-score-bar');
+
+    function openDrawer(data) {
+      // Populate data
+      dName.textContent = data.name;
+      dCompany.textContent = data.company;
+      dEmail.textContent = data.email;
+      dAvatar.src = data.avatar;
+      dScoreText.textContent = data.score;
+      dScoreBar.style.width = data.score + '%';
+
+      // Show drawer
+      overlay.classList.remove('overlay-closed');
+      overlay.classList.add('overlay-open');
+      panel.classList.remove('drawer-closed');
+      panel.classList.add('drawer-open');
+    }
+
+    function closeDrawer() {
+      overlay.classList.remove('overlay-open');
+      overlay.classList.add('overlay-closed');
+      panel.classList.remove('drawer-open');
+      panel.classList.add('drawer-closed');
+    }
+
+    triggers.forEach(trigger => {
+      trigger.addEventListener('click', (e) => {
+        const row = e.target.closest('.prospect-row');
+        if (row) {
+          openDrawer({
+            name: row.dataset.name,
+            email: row.dataset.email,
+            company: row.dataset.company,
+            avatar: row.dataset.avatar,
+            score: row.dataset.score
+          });
+        }
+      });
+    });
+
+    closeBtn.addEventListener('click', closeDrawer);
+    overlay.addEventListener('click', closeDrawer);
+  });
+</script>
+
+
+</body></html>
